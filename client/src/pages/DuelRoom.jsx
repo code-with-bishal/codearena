@@ -495,7 +495,7 @@ export default function DuelRoom() {
             >
               <Play className="h-3 w-3" strokeWidth={1.5} />
               <span>{running ? 'Running...' : 'Run'}</span>
-              <span className="keycap">Cmd Enter</span>
+              <span className="keycap">Ctrl+Enter</span>
             </button>
             <button
               type="button"
@@ -506,7 +506,7 @@ export default function DuelRoom() {
               <Send className="h-3 w-3" strokeWidth={1.5} />
               <span>{submitting ? 'Judging...' : 'Submit'}</span>
               <span className="rounded border border-current/30 px-1.5 py-0.5 font-mono text-[10px]">
-                Cmd &apos;
+                Ctrl+&apos;
               </span>
             </button>
           </div>

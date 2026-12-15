@@ -38,7 +38,7 @@ export default function CommandPalette({ open, onClose }) {
       ? [{ label: `Profile · ${user?.name}`, tag: `${user?.rating || 1200} Elo`, icon: User, action: () => navigate(`/profile/${user._id || user.id}`) }]
       : [{ label: 'Sign in / Create account', tag: 'Auth', icon: Code2, action: () => navigate('/login') }]),
     {
-      label: `Switch to ${theme === 'dark' ? 'Light (Warm Paper)' : 'Dark'} Theme`,
+      label: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`,
       tag: 'Theme',
       icon: theme === 'dark' ? Sun : Moon,
       action: () => toggleTheme(),

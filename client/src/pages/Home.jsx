@@ -6,31 +6,38 @@ import { leaderboardApi } from '../api/leaderboardApi';
 import { analyticsApi } from '../api/analyticsApi';
 import BrandMark from '../components/BrandMark';
 
-const FALLBACK_TOP5 = [
-  { _id: '1', rank: 1, name: 'n0va', rating: 2841, delta: '+42' },
-  { _id: '2', rank: 2, name: '0xferris', rating: 2790, delta: '+18' },
-  { _id: '3', rank: 3, name: 'bitwise_ana', rating: 2744, delta: '+11' },
-  { _id: '4', rank: 4, name: 'kira_dev', rating: 2312, delta: '+28' },
-  { _id: '5', rank: 5, name: 'vectorvik', rating: 2289, delta: '+15' },
-];
-
 export default function Home() {
   const { isAuthenticated } = useAuth();
-  const [topPlayers, setTopPlayers] = useState(FALLBACK_TOP5);
+  const [topPlayers, setTopPlayers] = useState([]);
+  const [playersLoading, setPlayersLoading] = useState(true);
+  const [playersError, setPlayersError] = useState(false);
   const [reach, setReach] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    leaderboardApi
-      .list({ page: 1, limit: 5 })
-      .then((res) => {
-        if (!cancelled && Array.isArray(res?.users) && res.users.length > 0) {
-          setTopPlayers(res.users);
-        }
-      })
-      .catch(() => {
-        // Keep static preview rows when backend is offline
-      });
+    let retryTimer;
+
+    const fetchTopPlayers = (attempt = 0) => {
+      leaderboardApi
+        .list({ page: 1, limit: 5 })
+        .then((res) => {
+          if (cancelled) return;
+          setTopPlayers(Array.isArray(res?.users) ? res.users : []);
+          setPlayersError(false);
+          setPlayersLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          if (attempt < 2) {
+            retryTimer = setTimeout(() => fetchTopPlayers(attempt + 1), 1500 * (attempt + 1));
+          } else {
+            setPlayersError(true);
+            setPlayersLoading(false);
+          }
+        });
+    };
+
+    fetchTopPlayers();
     analyticsApi
       .getSummary()
       .then((res) => {
@@ -39,6 +46,7 @@ export default function Home() {
       .catch(() => {});
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 
@@ -67,7 +75,7 @@ export default function Home() {
             </h1>
 
             <p className="mt-5 max-w-[420px] text-[15px] leading-6 text-ink-secondary">
-              Authoritative 1v1 algorithmic duels, live ranked ladders, and sub-second Judge0 execution across 4 languages.
+              Real-time 1v1 algorithmic duels, live Elo rankings, and sandboxed Judge0 execution across 4 languages.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -75,7 +83,7 @@ export default function Home() {
                 to={isAuthenticated ? '/dashboard' : '/register'}
                 className="focus-ring inline-flex h-11 items-center gap-2 rounded-md bg-accent px-5 text-[14px] font-medium text-accent-on transition-colors duration-150 hover:bg-accent-hover"
               >
-                <span>{isAuthenticated ? 'Enter the arena' : 'Enter the arena'}</span>
+                <span>Enter the arena</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
 
@@ -96,7 +104,7 @@ export default function Home() {
                   {reach.liveOnline.toLocaleString()} online now
                 </>
               ) : (
-                'K=32 Elo · 4 languages · 60s reconnect grace'
+                'K=32 Elo · 4 languages · 15 min duels'
               )}
             </div>
           </div>
@@ -109,11 +117,7 @@ export default function Home() {
                   0300 · Longest Increasing Subsequence
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-sm border border-accent-border bg-accent-subtle px-2.5 py-1 font-mono text-[11px] font-medium text-accent">
-                  <span className="relative flex h-2 w-2">
-                    <span className="live-dot-halo absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                  </span>
-                  Rank #14 · 48 ms
+                  Sample · Python 3
                 </span>
               </div>
 
@@ -177,7 +181,7 @@ export default function Home() {
             <span className="font-mono text-xs text-ink-secondary">±150 Elo · 15 min duels</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-medium text-accent">LIVE ARENA READY</span>
+            <span className="font-mono text-xs font-medium text-accent">Open for duels</span>
             <Link
               to={isAuthenticated ? '/dashboard' : '/register'}
               className="focus-ring rounded-sm border border-border-strong bg-surface-2 px-3 py-1 text-xs font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-3"
@@ -239,13 +243,13 @@ export default function Home() {
 
           <div className="lg:col-span-6">
             <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-accent">
-              ELO RATING TELEMETRY
+              ELO RATING
             </div>
             <h2 className="mt-2 font-display text-[28px] font-semibold leading-tight tracking-[-0.015em] text-ink-primary">
               Every duel updates your rating.
             </h2>
             <p className="mt-3 max-w-md text-[15px] leading-6 text-ink-secondary">
-              Track Elo progression across private rooms and ranked 1v1 matches with authoritative server timers and zero noise.
+              Track your Elo progression across private rooms and ranked 1v1 matches with server-synced timers.
             </p>
           </div>
         </div>
@@ -254,13 +258,13 @@ export default function Home() {
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="order-2 lg:order-1 lg:col-span-6">
             <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-accent">
-              SUB-SECOND JUDGE0 RUNS
+              JUDGE0 SANDBOX
             </div>
             <h2 className="mt-2 font-display text-[28px] font-semibold leading-tight tracking-[-0.015em] text-ink-primary">
-              Pinpoint failing edge cases fast.
+              Check edge cases as you code.
             </h2>
             <p className="mt-3 max-w-md text-[15px] leading-6 text-ink-secondary">
-              Inspect stdout diffs against expected outputs and compare hidden test progress live without leaking opponent code.
+              Compare your output against expected results and follow test progress live without seeing your opponent&apos;s code.
             </p>
           </div>
 
@@ -303,79 +307,67 @@ export default function Home() {
           </div>
 
           <div className="overflow-hidden rounded-md border border-border-subtle bg-surface-1 elev-1">
-            {topPlayers.map((p, idx) => {
-              const rk = p.rank || idx + 1;
-              const isHighlighted = rk === 4;
-              return (
+            {playersLoading ? (
+              Array.from({ length: 3 }).map((_, idx) => (
                 <div
-                  key={p._id || p.name}
-                  className={`flex h-12 items-center justify-between border-b border-border-subtle px-4 last:border-b-0 ${
-                    isHighlighted ? 'bg-accent-subtle' : 'hover:bg-surface-2'
-                  }`}
+                  key={idx}
+                  className="flex h-12 items-center justify-between border-b border-border-subtle px-4 last:border-b-0"
                 >
                   <div className="flex items-center gap-4">
-                    <span
-                      className={`w-9 font-mono text-[13px] font-medium ${
-                        isHighlighted ? 'text-accent' : 'text-ink-muted'
-                      }`}
-                    >
-                      #{String(rk).padStart(2, '0')}
-                    </span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border-strong bg-surface-3 font-mono text-[11px] font-medium text-ink-primary">
-                      {(p.name || 'CA').slice(0, 2).toUpperCase()}
-                    </span>
-                    <span className="text-sm font-medium text-ink-primary">{p.name}</span>
+                    <span className="h-3 w-8 animate-pulse rounded bg-surface-3" />
+                    <span className="h-7 w-7 animate-pulse rounded-full bg-surface-3" />
+                    <span className="h-3.5 w-28 animate-pulse rounded bg-surface-3" />
                   </div>
-
-                  <div className="flex items-center gap-5 font-mono text-[13px]">
-                    <span className="font-medium text-ink-primary">{p.rating}</span>
-                    <span className="hidden items-center gap-1 text-xs text-tone-success sm:inline-flex">
-                      <ArrowUp className="h-3 w-3" strokeWidth={1.5} />
-                      {p.delta || `${p.winRate ?? 68}%`}
-                    </span>
-                  </div>
+                  <span className="h-3.5 w-12 animate-pulse rounded bg-surface-3" />
                 </div>
-              );
-            })}
+              ))
+            ) : playersError && topPlayers.length === 0 ? (
+              <div className="px-4 py-6 text-center font-mono text-xs text-ink-muted">
+                Rankings temporarily unavailable.
+              </div>
+            ) : topPlayers.length === 0 ? (
+              <div className="px-4 py-6 text-center font-mono text-xs text-ink-muted">
+                No ranked players yet.
+              </div>
+            ) : (
+              topPlayers.map((p, idx) => {
+                const rk = p.rank || idx + 1;
+                const isHighlighted = rk === 4;
+                return (
+                  <div
+                    key={p._id || p.name}
+                    className={`flex h-12 items-center justify-between border-b border-border-subtle px-4 last:border-b-0 ${
+                      isHighlighted ? 'bg-accent-subtle' : 'hover:bg-surface-2'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`w-9 font-mono text-[13px] font-medium ${
+                          isHighlighted ? 'text-accent' : 'text-ink-muted'
+                        }`}
+                      >
+                        #{String(rk).padStart(2, '0')}
+                      </span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border-strong bg-surface-3 font-mono text-[11px] font-medium text-ink-primary">
+                        {(p.name || 'CA').slice(0, 2).toUpperCase()}
+                      </span>
+                      <span className="text-sm font-medium text-ink-primary">{p.name}</span>
+                    </div>
+
+                    <div className="flex items-center gap-5 font-mono text-[13px]">
+                      <span className="font-medium text-ink-primary">{p.rating}</span>
+                      <span className="hidden items-center gap-1 text-xs text-tone-success sm:inline-flex">
+                        <ArrowUp className="h-3 w-3" strokeWidth={1.5} />
+                        {p.delta || `${p.winRate ?? 68}%`}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
 
-        {/* Varied-width Developer Testimonials */}
-        <section className="grid gap-5 md:grid-cols-12">
-          {[
-            {
-              cols: 'md:col-span-5',
-              ini: 'KR',
-              who: 'kira_dev · 2312',
-              quote: 'Zero bloat. I open a problem, hit Cmd Enter, and see the diff in under a second.',
-            },
-            {
-              cols: 'md:col-span-4',
-              ini: '0X',
-              who: '0xferris · 2790',
-              quote: 'The 1v1 duel lobby feels like a tournament client, not a textbook website.',
-            },
-            {
-              cols: 'md:col-span-3',
-              ini: 'LC',
-              who: 'lena.codes · 1984',
-              quote: 'Warm paper light mode at noon, precision dark mode at 2 AM.',
-            },
-          ].map((t) => (
-            <div
-              key={t.who}
-              className={`${t.cols} flex flex-col justify-between rounded-md border border-border-subtle bg-surface-1 p-5 elev-1`}
-            >
-              <p className="text-[14px] leading-6 text-ink-primary">&ldquo;{t.quote}&rdquo;</p>
-              <div className="mt-4 flex items-center gap-2.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-strong bg-surface-3 font-mono text-[10px] font-medium text-ink-primary">
-                  {t.ini}
-                </span>
-                <span className="font-mono text-xs text-ink-secondary">{t.who}</span>
-              </div>
-            </div>
-          ))}
-        </section>
       </div>
 
       {/* Footer */}
@@ -388,7 +380,7 @@ export default function Home() {
                 <span className="font-display text-base font-semibold text-ink-primary">CodeArena</span>
               </div>
               <p className="mt-3 text-xs leading-5 text-ink-muted">
-                Authoritative competitive coding duels and rated Elo arenas.
+                1v1 competitive coding duels and rated Elo matches.
               </p>
             </div>
             <div>
@@ -408,20 +400,20 @@ export default function Home() {
               </ul>
             </div>
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Access</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Legal &amp; Access</div>
               <ul className="mt-2.5 space-y-1.5 text-xs text-ink-secondary">
                 <li><Link to="/login" className="hover:text-ink-primary">Sign in</Link></li>
                 <li><Link to="/register" className="hover:text-ink-primary">Create account</Link></li>
+                <li><Link to="/privacy" className="hover:text-ink-primary">Privacy Policy</Link></li>
               </ul>
             </div>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-6 font-mono text-[11px] text-ink-muted">
-            <span>© {new Date().getFullYear()} CodeArena</span>
-            <span className="flex items-center gap-2 text-ink-secondary">
-              <span className="h-1.5 w-1.5 rounded-full bg-tone-success" />
-              All systems operational
-            </span>
+            <span>© {new Date().getFullYear()} Bishal Kumar · CodeArena</span>
+            <Link to="/privacy" className="text-ink-secondary hover:text-ink-primary">
+              Privacy Policy
+            </Link>
           </div>
         </div>
       </footer>

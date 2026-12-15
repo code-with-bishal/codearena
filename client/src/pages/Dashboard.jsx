@@ -356,7 +356,7 @@ export default function Dashboard() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover"
             >
               <Trophy className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Full telemetry</span>
+              <span>Match history</span>
             </Link>
           </div>
 

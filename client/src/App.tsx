@@ -18,6 +18,7 @@ import Result from './pages/Result';
 import Leaderboard from './pages/Leaderboard';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 
 export default function App() {
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function App() {
                   <Route path="/login" element={<Auth defaultMode="login" />} />
                   <Route path="/register" element={<Auth defaultMode="register" />} />
                   <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
 
                   <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<Dashboard />} />

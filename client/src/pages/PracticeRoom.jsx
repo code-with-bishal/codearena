@@ -268,7 +268,7 @@ export default function PracticeRoom() {
           >
             <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>{running ? 'Running' : 'Run'}</span>
-            <kbd className="keycap hidden sm:inline-flex">⌘↵</kbd>
+            <kbd className="keycap hidden sm:inline-flex">Ctrl+Enter</kbd>
           </button>
 
           <button
@@ -280,7 +280,7 @@ export default function PracticeRoom() {
             <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>{submitting ? 'Judging...' : 'Submit'}</span>
             <kbd className="keycap hidden border-white/25 bg-black/20 text-accent-on sm:inline-flex">
-              ⌘&apos;
+              Ctrl+&apos;
             </kbd>
           </button>
         </div>

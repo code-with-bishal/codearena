@@ -172,7 +172,7 @@ export default function Profile() {
         <div className="rounded-md border border-border-subtle bg-surface-1 p-6 elev-1">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium text-ink-primary">
-              Activity Telemetry · 53 weeks
+              Activity · Last 53 weeks
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <span className="font-mono text-xs text-ink-muted">

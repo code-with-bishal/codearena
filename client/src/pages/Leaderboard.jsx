@@ -124,9 +124,8 @@ export default function Leaderboard() {
                 setSearch(e.target.value);
               }}
               placeholder="Find handle..."
-              className="focus-ring h-10 w-full rounded-sm border border-border-subtle bg-surface-3 pl-9 pr-14 text-sm text-ink-primary placeholder-ink-muted"
+              className="focus-ring h-10 w-full rounded-sm border border-border-subtle bg-surface-3 pl-9 pr-3 text-sm text-ink-primary placeholder-ink-muted"
             />
-            <span className="keycap pointer-events-none absolute right-2.5 top-2.5">Cmd K</span>
           </div>
         </div>
 

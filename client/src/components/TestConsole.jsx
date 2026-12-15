@@ -64,7 +64,7 @@ export default function TestConsole({
           <>
             {!sampleRunResult ? (
               <p className="text-ink-muted">
-                Press <span className="keycap">Cmd Enter</span> or click{' '}
+                Press <span className="keycap">Ctrl+Enter</span> or click{' '}
                 <span className="font-medium text-ink-primary">Run</span> to execute sample cases.
               </p>
             ) : (
@@ -172,7 +172,7 @@ export default function TestConsole({
           <>
             {!submitResult ? (
               <p className="text-ink-muted">
-                Press <span className="keycap">Cmd &apos;</span> or click{' '}
+                Press <span className="keycap">Ctrl+&apos;</span> or click{' '}
                 <span className="font-medium text-accent">Submit</span> to judge all hidden test cases.
               </p>
             ) : (

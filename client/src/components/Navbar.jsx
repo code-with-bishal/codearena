@@ -72,13 +72,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="focus-ring hidden h-8 w-44 items-center justify-between rounded-sm border border-border-subtle bg-surface-2 px-2.5 text-xs text-ink-muted transition-colors duration-150 hover:border-border-strong hover:text-ink-secondary sm:flex"
+              className="focus-ring hidden h-8 w-40 items-center gap-2 rounded-sm border border-border-subtle bg-surface-2 px-2.5 text-xs text-ink-muted transition-colors duration-150 hover:border-border-strong hover:text-ink-secondary sm:flex"
             >
-              <span className="flex items-center gap-1.5">
-                <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
-                <span>Search...</span>
-              </span>
-              <span className="keycap">Cmd K</span>
+              <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>Quick jump...</span>
             </button>
 
             <button
@@ -86,7 +83,7 @@ export default function Navbar() {
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
               className="focus-ring flex h-9 w-9 items-center justify-center rounded-sm border border-border-subtle bg-surface-1 text-ink-secondary transition-colors duration-150 hover:border-border-strong hover:bg-surface-2 hover:text-ink-primary"
-              title={theme === 'dark' ? 'Switch to Warm Paper Light' : 'Switch to Precision Dark'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" strokeWidth={1.5} /> : <Moon className="h-4 w-4" strokeWidth={1.5} />}
             </button>
