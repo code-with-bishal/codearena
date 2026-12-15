@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { eq, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+import { getRedis } from '../config/redis.js';
 import { getDb, schema } from '../db/index.js';
 import { toSafeUser } from '../db/helpers.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -87,6 +88,18 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   try {
     const { email, password } = req.body as z.infer<typeof loginSchema>;
     const db = getDb();
+    const redis = getRedis();
+    const enforceLockout = env.NODE_ENV !== 'test' || process.env.TEST_RATE_LIMIT === 'true';
+
+    if (enforceLockout) {
+      const locked = await redis.get(`auth:lock:${email}`);
+      if (locked) {
+        throw new AppError(
+          'Too many failed login attempts. Please try again in 15 minutes.',
+          429
+        );
+      }
+    }
 
     const [user] = await db
       .select()
@@ -95,6 +108,12 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       .limit(1);
 
     if (!user) {
+      if (enforceLockout) {
+        const fails = await redis.incrWithExpiry(`auth:fail:${email}`, 900);
+        if (fails >= 5) {
+          await redis.set(`auth:lock:${email}`, '1', 900);
+        }
+      }
       throw new AppError('Invalid email or password', 401);
     }
 
@@ -104,7 +123,17 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
+      if (enforceLockout) {
+        const fails = await redis.incrWithExpiry(`auth:fail:${email}`, 900);
+        if (fails >= 5) {
+          await redis.set(`auth:lock:${email}`, '1', 900);
+        }
+      }
       throw new AppError('Invalid email or password', 401);
+    }
+
+    if (enforceLockout) {
+      await redis.del(`auth:fail:${email}`, `auth:lock:${email}`);
     }
 
     const token = signToken(user);
