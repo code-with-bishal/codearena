@@ -50,6 +50,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_in_production}
       JWT_EXPIRES_IN: 7d
       CLIENT_URL: http://localhost:5173
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-851787904358-f4jaqvgi6bsja3bvsrbnals2eblds7so.apps.googleusercontent.com}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-1x0000000000000000000000000000000AA}
       JUDGE0_MOCK: ${JUDGE0_MOCK:-true}
     ports:
       - '5000:5000'
@@ -61,6 +63,8 @@ services:
       args:
         VITE_API_URL: /api
         VITE_SOCKET_URL: ''
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-851787904358-f4jaqvgi6bsja3bvsrbnals2eblds7so.apps.googleusercontent.com}
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-1x00000000000000000000AA}
     container_name: codearena-client
     restart: unless-stopped
     depends_on:
