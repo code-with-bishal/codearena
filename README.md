@@ -1,5 +1,7 @@
 # CodeArena — Real-Time 1v1 Coding Duels
 
+**Live Demo:** [codearena-fc2g.vercel.app](https://codearena-fc2g.vercel.app)
+
 CodeArena is a full-stack competitive DSA duel platform built with **TypeScript**, **React**, **Express**, **Socket.IO**, **PostgreSQL (Drizzle ORM)**, **Redis**, **Monaco Editor**, **Judge0 CE**, and **Docker**. Two programmers battle head-to-head on the exact same algorithmic problem against an authoritative server-synced countdown timer.
 
 ## Tech Stack & Architecture
