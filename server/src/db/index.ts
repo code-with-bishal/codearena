@@ -165,11 +165,19 @@ export async function connectDB({
   }
 
   let attempt = 0;
+  const needsSsl =
+    env.DATABASE_URL.includes('sslmode=require') ||
+    env.DATABASE_URL.includes('neon.tech') ||
+    (env.NODE_ENV === 'production' &&
+      !env.DATABASE_URL.includes('@postgres:') &&
+      !env.DATABASE_URL.includes('@localhost'));
+
   while (attempt < maxRetries) {
     try {
       attempt += 1;
       const candidatePool = new pg.Pool({
         connectionString: env.DATABASE_URL,
+        ssl: needsSsl ? { rejectUnauthorized: false } : false,
         max: 20,
         idleTimeoutMillis: 30000,
         connectionTimeoutMillis: 5000,

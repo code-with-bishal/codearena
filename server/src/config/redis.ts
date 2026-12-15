@@ -13,6 +13,7 @@ export interface RedisClientLike {
   hgetall(key: string): Promise<Record<string, string>>;
   incrWithExpiry(key: string, windowSec: number): Promise<number>;
   flushPrefix(prefix: string): Promise<void>;
+  ping(): Promise<boolean>;
   getStatus(): 'connected' | 'memory' | 'disconnected';
   quit(): Promise<void>;
 }
@@ -117,6 +118,10 @@ class InMemoryRedis implements RedisClientLike {
     }
   }
 
+  async ping(): Promise<boolean> {
+    return true;
+  }
+
   getStatus(): 'connected' | 'memory' | 'disconnected' {
     return 'memory';
   }
@@ -133,9 +138,11 @@ class IoRedisWrapper implements RedisClientLike {
   private connected = false;
 
   constructor(url: string) {
+    const isTls = url.startsWith('rediss://');
     this.client = new Redis(url, {
       maxRetriesPerRequest: 3,
       lazyConnect: true,
+      tls: isTls ? { rejectUnauthorized: false } : undefined,
       retryStrategy: (times: number) => Math.min(times * 200, 3000),
     });
     this.client.on('ready', () => {
@@ -214,6 +221,15 @@ class IoRedisWrapper implements RedisClientLike {
     const keys = await this.client.keys(`${prefix}*`);
     if (keys.length > 0) {
       await this.client.del(...keys);
+    }
+  }
+
+  async ping(): Promise<boolean> {
+    try {
+      const res = await this.client.ping();
+      return res === 'PONG';
+    } catch {
+      return false;
     }
   }
 

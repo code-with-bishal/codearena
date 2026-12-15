@@ -20,7 +20,17 @@ export function initSocketServer(
     httpServer,
     {
       cors: {
-        origin: env.CLIENT_URL,
+        origin: (origin, callback) => {
+          if (!origin) return callback(null, true);
+          const normalized = origin.replace(/\/+$/, '');
+          if (
+            env.ALLOWED_ORIGINS.includes(normalized) ||
+            normalized === 'http://localhost:5173'
+          ) {
+            return callback(null, true);
+          }
+          return callback(new Error('Not allowed by CORS'));
+        },
         credentials: true,
       },
     }

@@ -37,7 +37,7 @@ async function start() {
   server = http.createServer(app);
   io = initSocketServer(server);
 
-  server.listen(env.PORT, () => {
+  server.listen(env.PORT, '0.0.0.0', () => {
     console.log(`CodeArena server listening on port ${env.PORT} (${env.NODE_ENV})`);
   });
 }

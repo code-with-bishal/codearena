@@ -31,6 +31,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const clientSocket: TypedClientSocket = io(SOCKET_URL, {
       auth: { token },
+      transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
