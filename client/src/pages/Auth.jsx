@@ -362,7 +362,7 @@ export default function Auth({ defaultMode = 'login' }) {
         </form>
 
         <div className="mt-5 border-t border-border-subtle pt-4 text-center text-xs text-ink-muted">
-          Demo: <code className="text-ink-secondary">alice@codearena.dev</code> /{' '}
+          Demo: <code className="text-ink-secondary">bikash@codearena.dev</code> /{' '}
           <code className="text-ink-secondary">CodeArena123!</code>
         </div>
       </div>
