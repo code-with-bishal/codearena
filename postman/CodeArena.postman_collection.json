@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "CodeArena API",
+    "description": "REST API collection for CodeArena — Real-Time 1v1 Coding Duels",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "roomCode", "value": "" },
+    { "key": "matchId", "value": "" },
+    { "key": "problemId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@codearena.dev\",\n  \"password\": \"CodeArena123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@codearena.dev\",\n  \"password\": \"CodeArena123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "Create Private Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/rooms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"difficulty\": \"Easy\",\n  \"durationSec\": 900\n}"
+            }
+          }
+        },
+        {
+          "name": "Join Room",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/rooms/{{roomCode}}/join"
+          }
+        },
+        {
+          "name": "Get Room State",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/rooms/{{roomCode}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submissions",
+      "item": [
+        {
+          "name": "Run Sample Tests",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/submissions/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matchId\": \"{{matchId}}\",\n  \"language\": \"javascript\",\n  \"code\": \"// code here\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit Solution (Hidden Tests)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/submissions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matchId\": \"{{matchId}}\",\n  \"language\": \"javascript\",\n  \"code\": \"// code here\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Problems & Admin",
+      "item": [
+        {
+          "name": "List Active Problems",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/problems"
+          }
+        },
+        {
+          "name": "Admin Get Full Problem",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/problems/{{problemId}}"
+          }
+        },
+        {
+          "name": "Admin Create Problem",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/problems",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example Problem\",\n  \"statement\": \"Read n and print n * 2.\",\n  \"difficulty\": \"Easy\",\n  \"tags\": [\"Arrays\"],\n  \"sampleTests\": [{ \"input\": \"4\", \"expectedOutput\": \"8\" }],\n  \"hiddenTests\": [{ \"input\": \"10\", \"expectedOutput\": \"20\" }]\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin Update Problem",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/problems/{{problemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"difficulty\": \"Medium\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin Delete (Archive) Problem",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/problems/{{problemId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard & Users",
+      "item": [
+        {
+          "name": "Get Leaderboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/leaderboard?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Get User Match History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{userId}}/matches?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get User Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{userId}}/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

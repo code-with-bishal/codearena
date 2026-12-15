@@ -1,0 +1,20 @@
+{
+  "name": "codearena-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CodeArena - Real-Time 1v1 Coding Duels (TypeScript + PostgreSQL + Drizzle + Redis + Socket.IO + Docker)",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "typecheck:server": "npm --prefix server run typecheck",
+    "typecheck:client": "npm --prefix client run typecheck",
+    "test:server": "npm --prefix server test",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "db:push": "npm --prefix server run db:push",
+    "seed": "npm --prefix server run seed",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}
