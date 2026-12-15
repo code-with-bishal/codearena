@@ -1010,77 +1010,37 @@ export async function seedDatabase({ silent = false }: { silent?: boolean } = {}
   const db = getDb();
   const passwordHash = await bcrypt.hash('CodeArena123!', 10);
 
-  const [admin] = await db
+  const [bikash] = await db
     .insert(schema.users)
     .values({
-      name: 'Arena Admin',
-      email: 'admin@codearena.dev',
-      passwordHash,
-      role: 'admin',
-      rating: 1600,
-    })
-    .onConflictDoUpdate({
-      target: schema.users.email,
-      set: { name: 'Arena Admin', passwordHash, role: 'admin', rating: 1600, updatedAt: new Date() },
-    })
-    .returning();
-
-  await db
-    .insert(schema.users)
-    .values({
-      name: 'Alice Chen',
-      email: 'alice@codearena.dev',
+      name: 'Bikash',
+      email: 'bikash@codearena.dev',
       passwordHash,
       role: 'user',
-      rating: 1240,
-      wins: 3,
-      losses: 1,
+      rating: 1200,
+      wins: 0,
+      losses: 0,
       draws: 0,
     })
     .onConflictDoUpdate({
       target: schema.users.email,
       set: {
-        name: 'Alice Chen',
+        name: 'Bikash',
         passwordHash,
         role: 'user',
-        rating: 1240,
-        wins: 3,
-        losses: 1,
+        rating: 1200,
+        wins: 0,
+        losses: 0,
         draws: 0,
         updatedAt: new Date(),
       },
-    });
-
-  await db
-    .insert(schema.users)
-    .values({
-      name: 'Bob Patel',
-      email: 'bob@codearena.dev',
-      passwordHash,
-      role: 'user',
-      rating: 1185,
-      wins: 2,
-      losses: 2,
-      draws: 1,
     })
-    .onConflictDoUpdate({
-      target: schema.users.email,
-      set: {
-        name: 'Bob Patel',
-        passwordHash,
-        role: 'user',
-        rating: 1185,
-        wins: 2,
-        losses: 2,
-        draws: 1,
-        updatedAt: new Date(),
-      },
-    });
+    .returning();
 
-  await seedProblemsOnly({ createdBy: admin.id, silent: true });
+  await seedProblemsOnly({ createdBy: bikash.id, silent: true });
 
   if (!silent) {
-    console.log(`Seeded ${ORIGINAL_PROBLEMS.length} runnable DSA problems, 1 admin, and 2 demo users.`);
+    console.log(`Seeded ${ORIGINAL_PROBLEMS.length} runnable DSA problems and test account (bikash@codearena.dev).`);
   }
 }
 

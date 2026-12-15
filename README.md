@@ -22,7 +22,7 @@ In a second terminal, seed the PostgreSQL database (55 DSA problems, 1 admin, 2 
 docker compose exec server node dist/server/src/seeds/seed.js
 ```
 
-Open **[http://localhost:5173](http://localhost:5173)** (demo password: `CodeArena123!` for `alice@codearena.dev`, `bob@codearena.dev`, `admin@codearena.dev`).
+Open **[http://localhost:5173](http://localhost:5173)** (demo test account: `bikash@codearena.dev` / `CodeArena123!`).
 
 ## Core Features
 
